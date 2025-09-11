@@ -12,7 +12,6 @@ export default function JobsIndex() {
   const [openEdit, setOpenEdit] = useState(false);
   const [editing, setEditing] = useState(null);
 
-
   const fetchJobs = async () => {
     const res = await client.get("/jobs", { params: { q } });
     setJobs(res.data);

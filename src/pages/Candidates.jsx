@@ -1,28 +1,29 @@
-import { useEffect, useState } from "react";
-import client from "../api/client";
-import { Paper, Table, TableHead, TableRow, TableCell, TableBody, Stack, Typography, Button } from "@mui/material";
+import { useState, useEffect } from "react"
+import client from "../api/client"
+import { Stack, Typography, Button, Paper, Table, TableHead, TableRow, TableBody, TableCell, Avatar } from "@mui/material"
 
-export default function CandidatesPage() {
-  const [rows, setRows] = useState([]);
+export default function EditJobModal() {
+  const [candidates, setCandidates] = useState([]);
 
   const fetchCandidates = async () => {
     const res = await client.get("/candidates");
-    setRows(res.data);
-  };
+    setCandidates(res.data);
+  }
 
   useEffect(() => { fetchCandidates(); }, []);
 
-  return (
+  return(
     <Stack spacing={2}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h5">Fake Candidates</Typography>
+        <Typography variant="h5">Candidates</Typography>
         <Button variant="outlined" onClick={fetchCandidates}>Refresh</Button>
       </Stack>
 
       <Paper>
-        <Table size="small">
+        <Table>
           <TableHead>
             <TableRow>
+              <TableCell>Avatar</TableCell>
               <TableCell>Name</TableCell>
               <TableCell>Email</TableCell>
               <TableCell>City</TableCell>
@@ -30,8 +31,14 @@ export default function CandidatesPage() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {rows.map((c) => (
+            {candidates.map((c) => (
               <TableRow key={c.id}>
+                <TableCell>
+                  <Avatar
+                    src={c.avatar}
+                    alt={c.name}
+                  />
+                </TableCell>
                 <TableCell>{c.name}</TableCell>
                 <TableCell>{c.email}</TableCell>
                 <TableCell>{c.city}</TableCell>
@@ -42,5 +49,5 @@ export default function CandidatesPage() {
         </Table>
       </Paper>
     </Stack>
-  );
+  )
 }

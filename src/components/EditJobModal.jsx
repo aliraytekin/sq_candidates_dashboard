@@ -1,5 +1,4 @@
-// src/components/EditJobModal.jsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import client from "../api/client";
 import { Dialog, DialogTitle, DialogContent, DialogActions,
         Button, TextField, Stack, Alert } from "@mui/material";
