@@ -9,12 +9,18 @@ export default function JobsIndex() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
 
+  const [minSal, setMinSal] = useState("");
+  const [maxSal, setMaxSal] = useState("");
+
   const [openEdit, setOpenEdit] = useState(false);
   const [editing, setEditing] = useState(null);
 
   const fetchJobs = async () => {
-    const res = await client.get("/jobs", { params: { q } });
-    setJobs(res.data);
+    const res = await client.get("/jobs", { params: {
+      q,
+      min_salary: minSal,
+      max_salary: maxSal } });
+    setJobs(res.data.jobs);
   };
 
   useEffect(() => { fetchJobs(); }, []);
@@ -22,7 +28,7 @@ export default function JobsIndex() {
   useEffect(() => {
     const id = setTimeout(() => fetchJobs(), 300)
     return () => clearTimeout(id);
-  }, [q]);
+  }, [q, minSal, maxSal]);
 
   return (
     <Stack spacing={2}>
@@ -32,7 +38,9 @@ export default function JobsIndex() {
       </Stack>
 
       <Stack direction="row" spacing={1}>
-        <TextField size="small" placeholder="Search title/location…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <TextField size="small" placeholder="Search title/category..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <TextField size="small" placeholder="Min. salary" value={minSal} type="number" onChange={(e) => setMinSal(e.target.value)} sx={{ width: 130 }} />
+        <TextField size="small" placeholder="Max. salary" value={maxSal} type="number" onChange={(e) => setMaxSal(e.target.value)} sx={{ width: 130 }} />
         <Button variant="outlined" onClick={fetchJobs}>Search</Button>
       </Stack>
 
@@ -43,8 +51,8 @@ export default function JobsIndex() {
               <TableCell>Title</TableCell>
               <TableCell>Category</TableCell>
               <TableCell>Employment Type</TableCell>
-              <TableCell>Location</TableCell>
-              <TableCell>Posted At</TableCell>
+              <TableCell>Experience Range</TableCell>
+              <TableCell>Salary Range</TableCell>
               <TableCell>Status</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
@@ -55,29 +63,35 @@ export default function JobsIndex() {
                 <TableCell>{j.title}</TableCell>
                 <TableCell>{j.category || "-"}</TableCell>
                 <TableCell>{j.employment_type || "-"}</TableCell>
-                <TableCell>{j.location || "-"}</TableCell>
-                <TableCell>{j.posted_at || "-"}</TableCell>
-                <TableCell>{j.status}</TableCell>
+                <TableCell>{j.min_experience && j.max_experience
+                ? `${j.min_experience} - ${j.max_experience} years`
+                : "-" }</TableCell>
+                <TableCell>{j.min_salary && j.max_salary
+                ? `€ ${j.min_salary} - € ${j.max_salary}`
+                : "-" }</TableCell>
+                <TableCell>{j.status || "-"}</TableCell>
                 <TableCell>
-                  <Button size="small" onClick={() => { setEditing(j); setOpenEdit(true); }}>
-                    Edit
-                  </Button>
-                  <Button
-                    color="error"
-                    size="small"
-                    onClick={async () => {
-                      if (window.confirm("Are you sure you want to delete this job?")) {
-                        try {
-                          await client.delete(`/jobs/${j.id}`);
-                          setJobs((prev) => prev.filter((job) => job.id !== j.id));
-                        } catch (err) {
-                          console.error("Delete failed", err);
+                  <Stack>
+                    <Button size="small" onClick={() => { setEditing(j); setOpenEdit(true); }}>
+                      Edit
+                    </Button>
+                    <Button
+                      color="error"
+                      size="small"
+                      onClick={async () => {
+                        if (window.confirm("Are you sure you want to delete this job?")) {
+                          try {
+                            await client.delete(`/jobs/${j.id}`);
+                            setJobs((prev) => prev.filter((job) => job.id !== j.id));
+                          } catch (err) {
+                            console.error("Delete failed", err);
+                          }
                         }
-                      }
-                    }}
-                  >
-                  Delete
-                  </Button>
+                      }}
+                    >
+                    Delete
+                    </Button>
+                  </Stack>
                 </TableCell>
               </TableRow>
             ))}
