@@ -7,8 +7,11 @@ export default function CreateJobModal({ open, onClose, onSuccess }) {
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [salaryRange, setSalaryRange] = useState("");
-  const [experienceLevel, setExperienceLevel] = useState("");
+  const [title, setTitle] = useState("");
+  const [minSalary, setMinSalary] = useState("");
+  const [maxSalary, setMaxSalary] = useState("");
+  const [minExp, setMinExp] = useState("");
+  const [maxExp, setMaxExp] = useState("");
   const [category, setCategory] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [location, setLocation] = useState("");
@@ -19,16 +22,19 @@ export default function CreateJobModal({ open, onClose, onSuccess }) {
   const reset = () => {
     setStep(1);
     setErrors([]);
-    setSalaryRange(""); setExperienceLevel(""); setCategory(""); setEmploymentType(""); setLocation("");
-    setDescription(""); setBenefits("");
+    setMinSalary(""); setMaxSalary(""); setMinExp(""); setMaxExp(""); setCategory(""); setEmploymentType(""); setLocation("");
+    setDescription(""); setBenefits(""); setTitle("");
   };
 
   const closeAll = () => { reset(); onClose(); };
 
   const validateStep1 = () => {
     const e = [];
-    if (!salaryRange.trim()) e.push("Please add a salary range.");
-    if (!experienceLevel.trim()) e.push("Please add an experience level.");
+    if (!title.trim()) e.push("Please add a title.")
+    if (!minSalary.trim()) e.push("Please add a minimum salary range.");
+    if (!maxSalary.trim()) e.push("Please add a maximum salary range.");
+    if (!minExp.trim()) e.push("Please add an minimum experience range.");
+    if (!maxExp.trim()) e.push("Please add an maximum experience range.");
     if (!category.trim()) e.push("Please add a category.");
     if (!employmentType.trim()) e.push("Please choose employment type.");
     if (!location.trim()) e.push("Please add a location.");
@@ -49,12 +55,16 @@ export default function CreateJobModal({ open, onClose, onSuccess }) {
     try {
       const payload = {
         job: {
-          title: `${category} role`,
+          title: title,
           category: category,
+          min_salary: minSalary,
+          max_salary: maxSalary,
+          min_experience: minExp,
+          max_experience: maxExp,
           employment_type: employmentType,
           location: location,
           posted_at: new Date().toISOString().slice(0,10),
-          status: "draft",
+          status: "published",
           description: description,
         }
       };
@@ -78,8 +88,11 @@ export default function CreateJobModal({ open, onClose, onSuccess }) {
         {step === 1 && (
           <Stack spacing={2}>
             <Typography variant="subtitle1">Let’s start!</Typography>
-            <TextField label="Salary range" value={salaryRange} onChange={(e) => setSalaryRange(e.target.value)} placeholder="e.g. €40k–€55k" />
-            <TextField label="Experience level" value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value)} placeholder="e.g. years of experience" />
+            <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Senior BD Engineer" />
+            <TextField label="Minimum salary (€)" type="number" value={minSalary} onChange={(e) => setMinSalary(e.target.value)} placeholder="e.g. 20000" />
+            <TextField label="Maximum salary (€)" type="number" value={maxSalary} onChange={(e) => setMaxSalary(e.target.value)} placeholder="e.g. 40000" />
+            <TextField label="Minimum Experience (years)" type="number" value={minExp} onChange={(e) => setMinExp(e.target.value)} placeholder="e.g. 2" />
+            <TextField label="Maximum Experience (years)" type="number" value={maxExp} onChange={(e) => setMaxExp(e.target.value)} placeholder="e.g. 4" />
             <TextField label="Category" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Civil Engineer, Sales Liaison, etc..." />
             <TextField label="Employment type" value={employmentType} onChange={(e) => setEmploymentType(e.target.value)} placeholder="e.g. Full-time / Contract" />
             <TextField label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Remote / Brussels" />
